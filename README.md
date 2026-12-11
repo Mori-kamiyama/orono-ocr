@@ -179,7 +179,8 @@ Orono Tiny（11.6M / 47 MB）は **活字・縦書き文書の高速ローカル
 - 重みは [Hugging Face (`Mori-kamiyama/orono-tiny`)](https://huggingface.co/Mori-kamiyama/orono-tiny) で配布しています（INT8 ONNX＋FP32 PyTorch safetensors、各ファイルの SHA-256 は `manifest.json` / `weights-manifest.json` に収録）。
 - 日本語の活字文書向けです。手書き・くずし字・縁取り装飾文字・表のセル構造復元・数式の LaTeX 化は対象外です。
 
-## ライセンスとクレジット
+## ライセンス・クレジット・お問い合わせ
 
 - コード・モデル重みともに **MIT License**（[`LICENSE`](LICENSE)）です。
-- 第三者のコード（NDLOCR-Lite ブロック XY-cut CC BY 4.0、OpenCV、OpenOCR、RepViT、SegHist）、初期重み、学習データの出典と帰属は [`NOTICE`](NOTICE) およびモデル配布物内の `DATASETS.md` に記載しています。学習データ本体（元 PDF・画像・本文・フォント等）は一切含みません。
+- 第三者のコード（NDLOCR-Lite ブロック XY-cut CC BY 4.0、OpenCV、OpenOCR、RepViT、SegHist）、初期重み、使用したすべての学習データの出典・条件は [`NOTICE`](NOTICE) およびモデル配布物（[Hugging Face `Mori-kamiyama/orono-tiny`](https://huggingface.co/Mori-kamiyama/orono-tiny)）の一覧表・`DATASETS.md` に記載しています。学習データ本体（元 PDF・画像・本文・フォント等）は一切含みません。
+- 本プロジェクトは制作者（森川結太）が独自に開発・公開しており、各データ提供元の監修を受けたものではありません。ご質問・お問い合わせは `morikawa.yuta7@gmail.com` までご連絡ください。

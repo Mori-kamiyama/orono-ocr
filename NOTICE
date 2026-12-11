@@ -82,8 +82,10 @@ LLM-jp PDF Collection v1（LLM-jp／国立情報学研究所）
   - このコレクション由来の画像・本文・ラベルは、このリポジトリにも重みの配布物にも含みません。
   - 学習済み重みから、個別の資料の影響だけを削除することはできません。
   - 第30条の4は日本法の規定です。日本国外での扱いは、それぞれの国の法令によります。
-  - 収録資料に関する問い合わせ・削除要望は、LLM-jp PDF Collection v1 の公式 README に記載された窓口へ
-    お願いします。https://gitlab.llm-jp.nii.ac.jp/datasets/llm-jp-pdf-collection-v1/-/blob/main/README.md
+  - 本モデルの学習・公開は制作者（森川結太）が独自に行っており、LLM-jp 等データ提供元の監修を受けたものではありません。
+  - 本モデルおよびデータ利用に関するお問い合わせは morikawa.yuta7@gmail.com までご連絡ください。
+  - LLM-jp PDF Collection v1 の収録資料そのものについては、公式 README もあわせてご参照ください。
+    https://gitlab.llm-jp.nii.ac.jp/datasets/llm-jp-pdf-collection-v1/-/blob/main/README.md
 
 開発評価のみ（重みの学習には不使用）
   - LLM-jp「VJRODa」（CC BY 4.0）。速度・精度の比較に使用。
