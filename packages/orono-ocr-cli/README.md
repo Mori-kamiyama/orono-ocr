@@ -47,3 +47,27 @@ orono-ocr page.png --models-dir ./models --order koruri
 The Tiny manifest must list the Koruri ONNX asset as `order_koruri` with its
 SHA-256. NDL block XY-cut is the default and only needs the four base assets.
 See [the shared manifest format](MANIFEST_FORMAT.md).
+
+## CUDA とバッチ処理
+
+Linux x86-64で、CUDA 13.3に対応するNVIDIAドライバー、CUDA 13.3
+ランタイム、cuDNN 9.26.1.1、ONNX Runtime Node 1.31.1を使用します。パッケージのインストーラーではCUDA EPの
+取得オプション名が `cuda12` のため、`ONNXRUNTIME_NODE_INSTALL=cuda12 npm ci`
+を実行してから、CUDA 13・cuDNN 9のライブラリを `LD_LIBRARY_PATH` に追加します。
+配布パッケージをインストールする場合も、npmに同じ環境変数を渡します。
+
+```sh
+orono-ocr --device cuda --batch-size 16 --models-dir ./models page-*.jpg
+```
+
+`--device` の既定は `cpu` です。`--batch-size` は1〜64頁で、省略時は
+逐次処理です。1を指定すると先読みが有効になります。CUDAではb1と同じ
+頁内の行バッチを保ちます。CPUで2以上を指定した場合は、複数頁の
+同じ方向・同じ長さの行をまとめます。Koumeは各頁を個別に
+検出します。出力する頁の順序は入力順です。CUDAとCPUでは量子化演算
+などの差によりOCR結果が変わることがあります。
+
+
+Koume・KibinagoのFP32をCUDAで使う場合は、量子化元の3つのONNXを
+同じ役割名で記録した別の検証済みmanifestを作り、`--models-dir` に渡します。
+CPUの自動モデル取得先は従来のINT8バンドルです。

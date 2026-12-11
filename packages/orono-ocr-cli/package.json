@@ -1,6 +1,6 @@
 {
   "name": "@orono-ocr/cli",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "description": "Japanese vertical and horizontal page OCR from the command line",
   "type": "module",
   "license": "MIT",

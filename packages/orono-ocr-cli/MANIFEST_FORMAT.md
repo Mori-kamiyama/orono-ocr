@@ -17,6 +17,5 @@ Hugging Faceのモデルリポジトリのルートに `manifest.json` を置き
 - 語彙はUTF-8のJSON文字列配列で、要素数は8,708です。先頭要素 `""` がCTCブランクで、続く要素は認識グラフのクラス順です。
 - ローカルディレクトリではmanifestを省略し、例の4ファイル名をそのまま使えます。manifestを置いた場合は指定のファイルとSHA-256を使います。
 
-The optional Gold5 entry uses role `order_koruri`, typically with path
-`koruri_gold5.fp32.onnx`. It is selected and checked when running with
+The optional Koruri entry uses role `order_koruri`. It is selected and checked when running with
 `--order koruri`. The browser accepts this manifest via `manifestUrl`.

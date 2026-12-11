@@ -1,4 +1,4 @@
-"""CPU session tuning and model bundle discovery."""
+"""ONNX session tuning and model bundle discovery."""
 
 from __future__ import annotations
 
@@ -17,8 +17,11 @@ class RuntimeTuning:
     det_threads: int = 3
     rec_threads: int = 3
     allow_spinning: bool = False
+    device: str = "cpu"
 
     def __post_init__(self) -> None:
+        if self.device not in ("cpu", "cuda"):
+            raise ValueError("device must be cpu or cuda")
         for name in ("det_threads", "rec_threads"):
             value = getattr(self, name)
             if type(value) is not int or value < 1:
@@ -40,6 +43,23 @@ class RuntimeTuning:
         opts.add_session_config_entry("session.intra_op.allow_spinning", spinning)
         opts.add_session_config_entry("session.inter_op.allow_spinning", spinning)
         return opts
+
+
+    def create_session(self, path, *, intra_threads: int):
+        import onnxruntime as ort
+
+        providers = ["CPUExecutionProvider"]
+        if self.device == "cuda":
+            if "CUDAExecutionProvider" not in ort.get_available_providers():
+                raise RuntimeError("CUDA EP unavailable. Install onnxruntime-gpu in place of onnxruntime.")
+            providers.insert(0, "CUDAExecutionProvider")
+        options = self.onnx_session_options(intra_threads=intra_threads)
+        session = ort.InferenceSession(str(path), options, providers=providers)
+        if self.device == "cuda":
+            if session.get_providers()[0] != "CUDAExecutionProvider":
+                raise RuntimeError(f"CUDA EP could not initialize for {Path(path).name}")
+            session.disable_fallback()
+        return session
 
 
 def resolve_models_dir(size: str, models_dir: str | Path | None = None) -> Path:

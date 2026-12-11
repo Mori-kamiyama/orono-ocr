@@ -13,6 +13,8 @@ Japanese vertical and horizontal page OCR (Node.js 20.9+).
   --order ORDER       ndl-xycut (default) or koruri
   --format FORMAT      json, text, or markdown (default: json)
   -o, --output FILE    Write to a file (default: stdout)
+  --device DEVICE      cpu (default) or cuda
+  --batch-size N       Prefetch pages and group line inference (1–64)
   --threads N          CPU threads per ONNX session (default: 1)
   -h, --help           Show this help
   --version            Show package version
@@ -27,6 +29,8 @@ function parse(argv) {
       order: { type: "string", default: "ndl-xycut" },
       format: { type: "string", default: "json" },
       output: { type: "string", short: "o" },
+      device: { type: "string", default: "cpu" },
+      "batch-size": { type: "string" },
       threads: { type: "string", default: "1" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean" },
@@ -60,6 +64,12 @@ async function main() {
   if (!/^[0-9]+$/.test(values.threads) || threads < 1 || threads > 2 ** 31 - 1) {
     throw new Error("--threads must be a positive integer");
   }
+  if (!["cpu", "cuda"].includes(values.device)) throw new Error("--device must be cpu or cuda");
+  const rawBatchSize = values["batch-size"];
+  const batchSize = rawBatchSize === undefined ? undefined : Number(rawBatchSize);
+  if (rawBatchSize !== undefined && (!/^[0-9]+$/.test(rawBatchSize) || batchSize < 1 || batchSize > 64)) {
+    throw new Error("--batch-size must be an integer from 1 to 64");
+  }
   const pdf = positionals.find((path) => extname(path).toLowerCase() === ".pdf");
   if (pdf !== undefined) throw new Error(`${pdf}: PDF is not supported in the Node CLI yet; use the Python package (orono-ocr)`);
 
@@ -67,7 +77,7 @@ async function main() {
   // Native ONNX Runtime reads this when it initializes.
   process.env.ORT_DISABLE_TELEMETRY = "1";
   const { recognizePaths } = await import("../src/ocr.mjs");
-  const payload = render(await recognizePaths(positionals, assets, threads, values.order), values.format) + "\n";
+  const payload = render(await recognizePaths(positionals, assets, threads, values.order, { device: values.device, batchSize }), values.format) + "\n";
   if (values.output === undefined) process.stdout.write(payload);
   else await writeFile(values.output, payload, "utf8");
 }

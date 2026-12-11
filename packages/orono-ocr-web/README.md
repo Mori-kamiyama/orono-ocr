@@ -62,7 +62,7 @@ Python単体版の回転四辺形と透視変換は `test/fixtures/rotated-tiny.
 
 Serve the model files and their `manifest.json` over HTTPS or localhost.
 Use the shared Tiny manifest format. Include an `order_koruri` entry for
-the Koruri FP32 ONNX graph.
+a Koruri FP32 ONNX graph.
 
 ```js
 import * as ort from "onnxruntime-web";

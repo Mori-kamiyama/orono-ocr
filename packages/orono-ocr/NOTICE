@@ -3,9 +3,9 @@ Copyright (c) 2026 Yuta Morikawa
 Licensed under the MIT License (see LICENSE).
 
 This NOTICE covers the orono-ocr inference library and CLI code only. Model
-weights are not included in this package and are planned to be distributed
-separately only after rights verification and evaluation are completed; weights
-with unconfirmed upstream conditions remain withheld from public release.
+weights and vocab.json are not included in this package; they are distributed
+separately on Hugging Face (https://huggingface.co/Mori-kamiyama/orono-tiny)
+together with model-level NOTICE and DATASETS.md.
 
 Third-party attributions:
 1. NDLOCR-Lite block XY-cut (reading-order geometric rule)

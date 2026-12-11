@@ -6,7 +6,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 
 from ._models import GOLD5_ROLE, read_vocab, verify_bundle
 from ._order import NdlXYCut
@@ -27,20 +26,25 @@ class Detection:
     direction: str
 
 
-def _letterbox(rgb):
+def _letterbox_canvas(rgb):
     height, width = rgb.shape[:2]
     scale = CANVAS_SIZE / max(height, width)
     nh, nw = max(1, round(height * scale)), max(1, round(width * scale))
     matrix = np.diag([nw / width, nh / height, 1.]).astype(np.float32)
     canvas = np.full((CANVAS_SIZE, CANVAS_SIZE, 3), 255, dtype=np.uint8)
     canvas[:nh, :nw] = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_AREA)
-    pixels = (canvas.astype(np.float32) / 255 - MEAN) / STD
     # Separable nearest-neighbor affine mask. Rounding at the content edges
     # follows warpAffine, so it can differ from a plain [:nh, :nw] rectangle.
     vx = cv2.warpAffine(np.ones((1, width), np.uint8), matrix[:2], (CANVAS_SIZE, 1), flags=cv2.INTER_NEAREST)
     vy = cv2.warpAffine(np.ones((height, 1), np.uint8), matrix[:2], (1, CANVAS_SIZE), flags=cv2.INTER_NEAREST)
     valid = (vy.astype(bool) & vx.astype(bool))[None]
-    return np.ascontiguousarray(pixels.transpose(2, 0, 1)[None]), valid, np.linalg.inv(matrix)
+    return canvas, valid, np.linalg.inv(matrix)
+
+
+def _letterbox(rgb):
+    canvas, valid, inverse = _letterbox_canvas(rgb)
+    pixels = (canvas.astype(np.float32) / 255 - MEAN) / STD
+    return np.ascontiguousarray(pixels.transpose(2, 0, 1)[None]), valid, inverse
 
 
 def _rotated_quad(points):
@@ -67,14 +71,10 @@ def _rectify(gray, line):
     return cv2.warpPerspective(gray, matrix, (width, height), borderValue=255)
 
 
-def _session(path, tuning, threads):
-    return ort.InferenceSession(str(path), tuning.onnx_session_options(intra_threads=threads),
-                                providers=["CPUExecutionProvider"])
-
 
 class Detector:
     def __init__(self, path, sha, tuning, *, gold5=False):
-        self.session = _session(path, tuning, tuning.det_threads)
+        self.session = tuning.create_session(path, intra_threads=tuning.det_threads)
         self.logits_name = "text_logits"
         self.output_names = [self.logits_name]
         if gold5:
@@ -82,12 +82,15 @@ class Detector:
         missing = set(self.output_names) - {output.name for output in self.session.get_outputs()}
         if missing:
             raise ValueError(f"Koume detector ONNX is missing required outputs: {', '.join(sorted(missing))}")
-        self.model = dict(name="Koume", version=sha, backend="onnx_int8_light",
+        self.model = dict(name="Koume", version=sha, backend="onnx_cuda" if tuning.device == "cuda" else "onnx_int8_light",
                           frame="rotated", onnx_sha256=sha)
 
-    def detect(self, image):
+    def run_page(self, image):
         pixels, valid, inverse = _letterbox(np.asarray(image))
-        values = self.session.run(self.output_names, {"x": pixels, "valid": valid})
+        return self.session.run(self.output_names, {"x": pixels, "valid": valid}), valid, inverse
+
+    def detect(self, image):
+        values, valid, inverse = self.run_page(image)
         logits = values[0][0, :2].astype(np.float32, copy=False)
         # Sigmoid > 0.5 is equivalent to positive logits for these graphs.
         # Score only foreground pixels, where the sigmoid exponent cannot overflow.
@@ -138,16 +141,20 @@ class Recognizer:
     def __init__(self, vertical, horizontal, vocab, tuning):
         self.vocab = read_vocab(vocab)
         self.sessions = {
-            "vertical": _session(vertical[0], tuning, tuning.rec_threads),
-            "horizontal": _session(horizontal[0], tuning, tuning.rec_threads),
+            "vertical": tuning.create_session(vertical[0], intra_threads=tuning.rec_threads),
+            "horizontal": tuning.create_session(horizontal[0], intra_threads=tuning.rec_threads),
         }
         self.model = dict(name="Kibinago", version=f"{vertical[1]}/{horizontal[1]}",
-                          backend="onnx_int8_conv_linear", vertical_onnx_sha256=vertical[1],
+                          backend="onnx_cuda" if tuning.device == "cuda" else "onnx_int8_conv_linear", vertical_onnx_sha256=vertical[1],
                           horizontal_onnx_sha256=horizontal[1])
 
     def recognize(self, image, lines):
+        return self.recognize_pages([(image, lines)])[0]
+
+    def prepare_lines(self, image, lines, page, groups):
+        if not lines:
+            return
         gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
-        groups = defaultdict(list)
         for line in lines:
             crop = _rectify(gray, line)
             horizontal = line.direction == "horizontal"
@@ -155,20 +162,28 @@ class Recognizer:
             shape = (64, frames * 16) if horizontal else (frames * 16, 64)
             pixels = np.zeros(shape, np.float32)
             pixels[:crop.shape[0], :crop.shape[1]] = 1 - crop.astype(np.float32) / 255
-            groups[line.direction, frames].append((line.line_id, pixels))
+            groups[line.direction, frames].append((page, line.line_id, pixels))
 
-        texts = {}
+    def decode_indices(self, direction, frames, pixels):
+        logits = self.sessions[direction].run(None, {"x": pixels})[0]
+        if logits.shape[-1] != len(self.vocab):
+            raise ValueError("recognizer model and vocabulary class counts differ")
+        return logits[:, :frames].argmax(axis=-1)
+
+    def recognize_pages(self, pages):
+        texts = [{} for _ in pages]
+        groups = defaultdict(list)
+        for page, (image, lines) in enumerate(pages):
+            self.prepare_lines(image, lines, page, groups)
+
         for (direction, frames), group in sorted(groups.items()):
             for offset in range(0, len(group), 32):
                 batch = group[offset:offset + 32]
-                pixels = np.stack([pixels for _, pixels in batch])[:, None]
-                logits = self.sessions[direction].run(None, {"x": pixels})[0]
-                if logits.shape[-1] != len(self.vocab):
-                    raise ValueError("recognizer model and vocabulary class counts differ")
-                ids = logits[:, :frames].argmax(axis=-1)
-                for (line_id, _), row in zip(batch, ids, strict=True):
+                pixels = np.stack([pixels for _, _, pixels in batch])[:, None]
+                ids = self.decode_indices(direction, frames, pixels)
+                for (page, line_id, _), row in zip(batch, ids, strict=True):
                     keep = (row != 0) & (row != np.r_[0, row[:-1]])
-                    texts[line_id] = ("".join(self.vocab[index] for index in row[keep]), None)
+                    texts[page][line_id] = ("".join(self.vocab[index] for index in row[keep]), None)
         return texts
 
 

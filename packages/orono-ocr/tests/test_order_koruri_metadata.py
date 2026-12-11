@@ -1,10 +1,10 @@
 """Compatibility tests for Koruri reading-order metadata across Gold107+O7 and old Gold5 weights."""
-from types import SimpleNamespace
 
 import pytest
 
 from orono_ocr import cli
 from orono_ocr._order_koruri import KoruriGold5
+from orono_ocr.runtime import RuntimeTuning
 
 
 class _FakeTensorInfo:
@@ -30,12 +30,6 @@ class _FakeSession:
         return [_FakeTensorInfo("next_logits"), _FakeTensorInfo("prev_logits")]
 
 
-class _FakeTuning:
-    det_threads = 1
-
-    def onnx_session_options(self, intra_threads: int):
-        return SimpleNamespace(intra_threads=intra_threads)
-
 
 @pytest.mark.parametrize(
     "sha",
@@ -46,7 +40,7 @@ class _FakeTuning:
 )
 def test_koruri_model_metadata_uses_neutral_name_and_exact_sha(monkeypatch, tmp_path, sha):
     monkeypatch.setattr("orono_ocr._order_koruri.ort.InferenceSession", _FakeSession)
-    stage = KoruriGold5(tmp_path / "order.onnx", sha, _FakeTuning())
+    stage = KoruriGold5(tmp_path / "order.onnx", sha, RuntimeTuning(det_threads=1))
     assert stage.model["name"] == "Koruri"
     assert "Gold5" not in stage.model["name"]
     assert stage.model["version"] == sha

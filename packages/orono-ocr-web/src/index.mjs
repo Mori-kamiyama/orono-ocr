@@ -171,14 +171,25 @@ export class OronoWeb {
   }
 
   async readImageData(imageData, { docId = "browser-image", detScore = 0.85 } = {}) {
+    const page = await this.preparePage(imageData, detScore);
+    await this.recognizePreparedPages([page]);
+    return this.finishPage(page, docId);
+  }
+
+  async preparePage(imageData, detScore = 0.85, timing = () => {}) {
+    const start = performance.now();
     const { width, height, data } = imageData;
     const size = DET_IO.size;
     const inputs = buildDetectorInputs(imageData, size);
 
+    timing("detector_pre", performance.now() - start);
+    const inferStart = performance.now();
     const detOut = await this.detSession.run({
       [DET_IO.inputs.image]: new this.ort.Tensor("float32", inputs.x, [1, 3, size, size]),
       [DET_IO.inputs.valid]: new this.ort.Tensor("bool", inputs.valid, [1, size, size]),
     }, this.detectorOutputs);
+    timing("detector_onnx", performance.now() - inferStart);
+    const postStart = performance.now();
     const logits = detOut[DET_IO.outputs.textLogits];
     const [, channels, mapH, mapW] = logits.dims;
     if (channels < 2) throw new Error(`text_logits must have 2 channels, got ${channels}`);
@@ -207,14 +218,39 @@ export class OronoWeb {
       groups.get(key).push({ line, tensor });
     }
 
-    for (const group of groups.values()) {
+    timing("detector_post_and_crop", performance.now() - postStart);
+    const page = { width, height, rawLines, groups };
+    if (this.order === "koruri") {
+      const { valid, scaleX, scaleY } = inputs;
+      page.inputs = { size, valid, scaleX, scaleY };
+      page.detOut = detOut;
+    }
+    return page;
+  }
+
+  async recognizePreparedPages(pages, timing = () => {}) {
+    const groups = new Map();
+    if (pages.length > 1) {
+      // Keep each crop at its native tensor width. Only equal shapes share a batch.
+      for (const page of pages) {
+        for (const [key, group] of page.groups) {
+          if (!groups.has(key)) groups.set(key, []);
+          for (const line of group) groups.get(key).push(line);
+        }
+      }
+    }
+    const batches = pages.length === 1 ? pages[0].groups : groups;
+    for (const group of batches.values()) {
       const session = group[0].line.orientation === "vertical" ? this.recVerticalSession : this.recHorizontalSession;
       for (let offset = 0; offset < group.length; offset += 32) {
         const batch = group.slice(offset, offset + 32);
         const { dims, frames, data } = batch[0].tensor;
         const packed = new Float32Array(batch.length * data.length);
         batch.forEach(({ tensor }, i) => packed.set(tensor.data, i * data.length));
+        const inferStart = performance.now();
         const outputs = await session.run({ [REC_IO.input]: new this.ort.Tensor("float32", packed, [batch.length, ...dims.slice(1)]) });
+        timing("recognizer_onnx", performance.now() - inferStart);
+        const decodeStart = performance.now();
         const logits = outputs[REC_IO.output];
         const [, T, V] = logits.dims;
         if (V !== this.vocab.length) throw new Error(`recognizer output has ${V} classes but vocab has ${this.vocab.length}`);
@@ -222,9 +258,12 @@ export class OronoWeb {
           const row = logits.data.subarray(i * T * V, (i + 1) * T * V);
           line.text = ctcGreedyDecode(row, Math.min(T, frames), V, this.vocab);
         });
+        timing("recognizer_decode", performance.now() - decodeStart);
       }
     }
+  }
 
+  async finishPage({ width, height, rawLines, inputs, detOut }, docId) {
     const orderedIds = this.order === "koruri"
       ? await sortKoruriReadingOrder(this.ort, this.orderSession, rawLines, inputs, detOut)
       : sortNdlReadingOrder(rawLines, width, height);

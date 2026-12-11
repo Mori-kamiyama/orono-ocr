@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "orono-ocr"
-version = "0.1.0rc1"
-description = "Japanese vertical and horizontal page OCR with reading order (CPU ONNX)"
+version = "0.1.0rc2"
+description = "Japanese vertical and horizontal page OCR with reading order (ONNX Runtime)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

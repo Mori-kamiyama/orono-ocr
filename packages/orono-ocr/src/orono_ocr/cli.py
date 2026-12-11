@@ -33,6 +33,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pdf-dpi", type=int, default=144, help="PDF rasterization DPI (default: 144)")
     p.add_argument("--det-threads", type=int, default=3, help="Detector ONNX intra-op threads (default: 3)")
     p.add_argument("--rec-threads", type=int, default=3, help="Recognizer ONNX intra-op threads (default: 3)")
+    p.add_argument("--device", choices=("cpu", "cuda"), default="cpu", help="ONNX Runtime execution device")
+    p.add_argument("--batch-size", type=int, help="Prefetch pages and group line inference (1–64)")
     p.add_argument("--allow-spinning", action="store_true", help="Keep ONNX Runtime thread spinning enabled")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
@@ -48,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         tuning = RuntimeTuning(
+            device=args.device,
             det_threads=args.det_threads,
             rec_threads=args.rec_threads,
             allow_spinning=args.allow_spinning,
@@ -55,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         parser.error(str(exc))
     try:
-        ocr = Orono(size=args.size, order=args.order, models_dir=args.models_dir, tuning=tuning)
+        ocr = Orono(size=args.size, order=args.order, models_dir=args.models_dir, tuning=tuning, batch_size=args.batch_size)
         if args.fmt == "pdf":
             if len(args.inputs) != 1:
                 raise ValueError("--format pdf currently supports a single input file at a time")

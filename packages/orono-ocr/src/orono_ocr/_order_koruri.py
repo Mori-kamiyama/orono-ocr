@@ -634,8 +634,7 @@ class KoruriGold5:
     """Koruri Gold5 reading-order stage backed by the dynamic-N ONNX export."""
 
     def __init__(self, path, sha, tuning):
-        options = tuning.onnx_session_options(intra_threads=tuning.det_threads)
-        self.session = ort.InferenceSession(str(path), options, providers=['CPUExecutionProvider'])
+        self.session = tuning.create_session(path, intra_threads=tuning.det_threads)
         self.model = dict(name='Koruri', version=sha, backend='onnx_fp32', onnx_sha256=sha)
         for actual, expected in (
             (self.session.get_outputs(), {"next_logits", "prev_logits"}),
