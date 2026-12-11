@@ -1,0 +1,30 @@
+{
+  "name": "@orono-ocr/cli",
+  "version": "0.1.0-rc.1",
+  "description": "Japanese vertical and horizontal page OCR from the command line",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "bin": {
+    "orono-ocr": "./bin/orono.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "MANIFEST_FORMAT.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@orono-ocr/web": "file:../orono-ocr-web",
+    "onnxruntime-node": "1.31.1",
+    "sharp": "0.35.6"
+  },
+  "bundleDependencies": [
+    "@orono-ocr/web"
+  ]
+}

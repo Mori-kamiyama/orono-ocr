@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orono-ocr"
+version = "0.1.0rc1"
+description = "Japanese vertical and horizontal page OCR with reading order (CPU ONNX)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Yuta Morikawa" }]
+keywords = ["ocr", "japanese", "vertical-text", "reading-order", "onnx"]
+dependencies = [
+  "numpy>=1.26,<3",
+  "pillow>=10.0",
+  "opencv-python-headless>=4.11,<4.12",
+  "onnxruntime>=1.20",
+  "huggingface-hub>=0.26",
+]
+
+[project.optional-dependencies]
+pdf = ["pymupdf>=1.24"]
+
+[project.scripts]
+orono = "orono_ocr.cli:main"
+orono-ocr = "orono_ocr.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orono_ocr"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,21 @@
+Orono OCR (Python library & CLI)
+Copyright (c) 2026 Yuta Morikawa
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This NOTICE covers the orono-ocr inference library and CLI code only. Model
+weights are not included in this package and are planned to be distributed
+separately only after rights verification and evaluation are completed; weights
+with unconfirmed upstream conditions remain withheld from public release.
+
+Third-party attributions:
+1. NDLOCR-Lite block XY-cut (reading-order geometric rule)
+   Copyright (c) 2023, National Diet Library, Japan
+   Upstream: https://github.com/ndl-lab/ndlocr-lite/blob/d001dad2013ceabb5736ff8d637474e443eb73c2/src/reading_order/xy_cut/block_xy_cut.py
+   SHA-256: 5c5790d0a85beff5c1a1246e0369daa9a15a12f50e312f1e9b0e332d74b34f94
+   License: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/)
+   (Geometric reading-order rules only; no DINOv3 layout weights included.)
+
+2. SegHist (layout feature design reference)
+   Copyright (c) 2024, Xingjian Hu (Peking University)
+   Upstream: https://github.com/LumionHXJ/SegHist (reviewed revision 37ca1bd18d292420c5387bf4a43f86027a13032b)
+   License: Apache License, Version 2.0.

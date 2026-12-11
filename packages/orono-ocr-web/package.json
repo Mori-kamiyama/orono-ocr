@@ -1,0 +1,39 @@
+{
+  "name": "@orono-ocr/web",
+  "version": "0.1.0-rc.1",
+  "description": "Client-side Japanese vertical & horizontal page OCR with reading order for browsers (ONNX Runtime Web)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./pse": "./src/pse.mjs",
+    "./ctc": "./src/ctc.mjs",
+    "./xycut": "./src/xycut.mjs",
+    "./letterbox": "./src/letterbox.mjs",
+    "./version": "./src/version.mjs",
+    "./model-manifest": "./src/model_manifest.mjs"
+  },
+  "files": [
+    "src",
+    "scripts/export_vocab.py",
+    "scripts/dump_onnx_io.py",
+    "demo",
+    "README.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "onnxruntime-web": ">=1.20.1"
+  },
+  "keywords": [
+    "ocr",
+    "japanese",
+    "vertical-text",
+    "reading-order",
+    "onnxruntime-web",
+    "wasm",
+    "webgpu"
+  ]
+}

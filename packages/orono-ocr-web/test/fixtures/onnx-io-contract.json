@@ -1,0 +1,242 @@
+{
+ "koume_int8_light": {
+  "file": "koume_fused.int8_light.fdaf1e2ff0.onnx",
+  "sha256": "a4ff316e1589d714961e9cab3c95c884ecc2a5765f5fad72c517ceaf92b6750e",
+  "inputs": [
+   {
+    "name": "x",
+    "shape": [
+     1,
+     3,
+     1024,
+     1024
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "valid",
+    "shape": [
+     1,
+     1024,
+     1024
+    ],
+    "type": "tensor(bool)"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "lem",
+    "shape": [
+     1,
+     64,
+     256,
+     256
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "page_tokens",
+    "shape": [
+     1,
+     8,
+     64
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "text_logits",
+    "shape": [
+     1,
+     2,
+     1024,
+     1024
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "image_logits",
+    "shape": [
+     1,
+     1,
+     256,
+     256
+    ],
+    "type": "tensor(float)"
+   }
+  ]
+ },
+ "koume_fp32": {
+  "file": "koume_fused.fp32.onnx",
+  "sha256": "c258ac0080e7ce70259fe8f5cba2676bfab82317f4e98b958fd775f851746250",
+  "inputs": [
+   {
+    "name": "x",
+    "shape": [
+     1,
+     3,
+     1024,
+     1024
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "valid",
+    "shape": [
+     1,
+     1024,
+     1024
+    ],
+    "type": "tensor(bool)"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "lem",
+    "shape": [
+     1,
+     64,
+     256,
+     256
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "page_tokens",
+    "shape": [
+     1,
+     8,
+     64
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "text_logits",
+    "shape": [
+     1,
+     2,
+     1024,
+     1024
+    ],
+    "type": "tensor(float)"
+   },
+   {
+    "name": "image_logits",
+    "shape": [
+     1,
+     1,
+     256,
+     256
+    ],
+    "type": "tensor(float)"
+   }
+  ]
+ },
+ "kibinago_vertical_int8": {
+  "file": "kibinago.vertical.conv_linear.onnx",
+  "sha256": "fbfe4b4e2830350772d9c169083cddb530f8343672651c5fde6d7fea45d0ef94",
+  "inputs": [
+   {
+    "name": "x",
+    "shape": [
+     "batch",
+     1,
+     "length",
+     64
+    ],
+    "type": "tensor(float)"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "logits",
+    "shape": [
+     "batch",
+     "floor(floor(floor(floor(length/2 - 1/2)/2)/2)/2) + 1",
+     8708
+    ],
+    "type": "tensor(float)"
+   }
+  ]
+ },
+ "kibinago_horizontal_int8": {
+  "file": "kibinago.horizontal.conv_linear.onnx",
+  "sha256": "f64c19aed6794bbdde06f903adea7f34d7ea82177d957d68275e6237f7ae7cb6",
+  "inputs": [
+   {
+    "name": "x",
+    "shape": [
+     "batch",
+     1,
+     64,
+     "length"
+    ],
+    "type": "tensor(float)"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "logits",
+    "shape": [
+     "batch",
+     "floor(floor(floor(floor(length/2 - 1/2)/2)/2)/2) + 1",
+     8708
+    ],
+    "type": "tensor(float)"
+   }
+  ]
+ },
+ "kibinago_vertical_fp32": {
+  "file": "kibinago.vertical.fp32.onnx",
+  "sha256": "38c4e35fd489ea9a34affa5416836df87a62030482a8114d98283b5d1df6c47d",
+  "inputs": [
+   {
+    "name": "x",
+    "shape": [
+     "batch",
+     1,
+     "length",
+     64
+    ],
+    "type": "tensor(float)"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "logits",
+    "shape": [
+     "batch",
+     "frames",
+     8708
+    ],
+    "type": "tensor(float)"
+   }
+  ]
+ },
+ "kibinago_horizontal_fp32": {
+  "file": "kibinago.horizontal.fp32.onnx",
+  "sha256": "0ec54a6aea94bf7a87359a37eeeb3578c16a267ee96edf8a2919865009b00b5e",
+  "inputs": [
+   {
+    "name": "x",
+    "shape": [
+     "batch",
+     1,
+     64,
+     "length"
+    ],
+    "type": "tensor(float)"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "logits",
+    "shape": [
+     "batch",
+     "frames",
+     8708
+    ],
+    "type": "tensor(float)"
+   }
+  ]
+ }
+}
