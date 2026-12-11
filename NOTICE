@@ -1,0 +1,95 @@
+Orono OCR
+Copyright (c) 2026 Yuta Morikawa
+
+Code in this repository is licensed under the MIT License (see LICENSE).
+The Orono Tiny model weights are distributed separately (Hugging Face) under the MIT License.
+Third-party code, model initialisation and training data are attributed below. The detailed
+dataset record is DATASETS.md in the model distribution.
+
+このリポジトリのコードは MIT License です。
+Orono Tiny の重みは Hugging Face で別に配布し、MIT License を予定しています。
+以下に、第三者のコード、初期重み、学習データの帰属を記します。
+データセットごとの詳細な来歴は、重みの配布物に含まれる DATASETS.md にあります。
+
+== 1. 第三者のコード ==
+
+(1) NDLOCR-Lite ブロック XY-cut（読み順の幾何規則）
+    Copyright (c) 2023, National Diet Library, Japan
+    https://github.com/ndl-lab/ndlocr-lite/blob/d001dad2013ceabb5736ff8d637474e443eb73c2/src/reading_order/xy_cut/block_xy_cut.py
+    (SHA-256 5c5790d0a85beff5c1a1246e0369daa9a15a12f50e312f1e9b0e332d74b34f94)
+    Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/)
+    使用箇所：packages/orono-ocr/src/orono_ocr/_ndl_block_xy_cut.py（上流のまま）、
+    packages/orono-ocr-web/src/ndl_xycut.mjs（JavaScriptへの移植）、
+    turbo/lib/orono_ndl_block_xy_cut.py（turbo が使わない定義を除いた抜粋）。
+    幾何規則のみを使い、NDLOCR-Lite の学習済みレイアウトモデル（DINOv3 条件の対象）は含みません。
+
+(2) OpenCV 4.11.0 の数値規約とアルゴリズム（JavaScript への移植）
+    packages/orono-ocr-web、packages/orono-ocr-cli の NOTICE に、移植元の BSD-3-Clause 表示を収録しています。
+
+(3) OpenOCR（Topdu/OpenOCR, commit 1ccfc6ee6161f7133b192e16af3a9265273997ba）
+    opendet/modeling/necks/db_fpn.py の FPN 部分を turbo/lib/openocr_db_fpn.py に抜粋。
+    Apache License 2.0（turbo/LICENSE.OpenOCR）。
+
+(4) RepViT（THU-MIG/RepViT）
+    モデル定義を turbo/lib/repvit_official.py に抜粋。Apache License 2.0（turbo/LICENSE.RepViT）。
+    _make_divisible は tensorflow/models 由来（Apache License 2.0）。
+
+(5) SegHist（LumionHXJ/SegHist, revision 37ca1bd18d292420c5387bf4a43f86027a13032b）
+    Copyright 2024 Xingjian Hu, Peking University
+    検出器の LEM（turbo/lib/kaede_model.py）を PyTorch で再実装。Apache License 2.0（turbo/LICENSE.SegHist）。
+
+== 2. 初期重み ==
+
+RepViT-M0.6 distill 300e（THU-MIG RepViT v1.0 配布資産 repvit_m0_6_distill_300e.pth、
+SHA-256 ebc62f1aa380ddc7f5277f659ee1d1b338bbe1fe66c32204e4bc1a9d63a0a7a3）で Koume を初期化しました。
+上流リポジトリは Apache License 2.0 です。
+この重みの学習に使われた ImageNet-1k の利用条件が学習済み重みに及ぶかは【未確認】です。
+
+== 3. 学習・較正に使用したデータと帰属 ==
+
+学習データの画像・PDF・本文・教師ラベル・フォントは、このリポジトリにも重みの配布物にも含みません。
+
+CC BY 4.0（帰属表示。いずれも行の切り出し、枠・読み順の付与、正立化、劣化加工などの加工を施して学習に使用）
+  - 直方市「市報のおがた」（福岡県直方市、CC BY 4.0。第三者素材を除く）
+    https://www.city.nogata.fukuoka.jp/shisei/_1241/_8685.html
+  - 『近代雑誌OCR学習用データセット』v1（ROIS-DS 人文学オープンデータ共同利用センター（CODH）・国立国語研究所 作成、
+    DOI 10.20676/00000415）https://codh.rois.ac.jp/modern-magazine/dataset/
+  - NVIDIA「OCR-Synthetic-Multilingual-v1」 https://huggingface.co/datasets/nvidia/OCR-Synthetic-Multilingual-v1
+  - LLM-jp「JSSODa」 https://huggingface.co/datasets/llm-jp/JSSODa
+  - LLM-jp「Synth-JDoc」 https://huggingface.co/datasets/llm-jp/Synth-JDoc
+
+その他の公開データ
+  - 国立国会図書館「PDM OCR Dataset Part 1」（パブリック・ドメイン・マーク 1.0。抽出・加工して使用。
+    二次利用は自由）https://github.com/ndl-lab/pdmocrdataset-part1
+  - FinePDFs（Hugging Face、ODC-By 1.0、revision 220bac3acbf07789502c621d2d33952f51ac7f86）／Common Crawl。
+    収録PDFの内容は元資料の条件に従います。
+  - ETL Character Database（Electrotechnical Laboratory, Japanese Technical Committee for Optical Character
+    Recognition, ETL Character Database, 1973-1984）。認識器の量子化較正に使用。
+  - 青空文庫（日本で著作権の保護期間が満了した作品を選別し、合成組版の本文に使用）
+  - Mozilla Common Voice 日本語文（CC0 1.0）
+  - scikit-image 0.25.2 付属画像 coffee・grass・chelsea・gravel（CC0。合成背景）
+  - COCO unlabeled2017／Flickr Commons（Koume の負例写真。COCO の注釈は CC BY 4.0、
+    採用画像は Flickr Commons の「No known copyright restrictions」表示）
+  - 教師ラベルの一部（Koruri の起点の直方市広報）に DeepSeek による読み順ラベルを使用
+    （DeepSeek Open Platform 利用規約 §4.2）
+
+フォント（合成データの描画に使用。フォントファイルは同梱しません）
+  Google Fonts の日本語書体（SIL Open Font License 1.1）。書体名は DATASETS.md に列挙しています。
+
+LLM-jp PDF Collection v1（LLM-jp／国立情報学研究所）
+  Koume の検出教師と Kibinago の行画像（約5.1万行）、Koruri の手修正 Gold 頁（学習50頁）に、
+  日本国著作権法第30条の4（情報解析）に基づき使用しました。
+  - このコレクション由来の画像・本文・ラベルは、このリポジトリにも重みの配布物にも含みません。
+  - 学習済み重みから、個別の資料の影響だけを削除することはできません。
+  - 第30条の4は日本法の規定です。日本国外での扱いは、それぞれの国の法令によります。
+  - 収録資料に関する問い合わせ・削除要望は、LLM-jp PDF Collection v1 の公式 README に記載された窓口へ
+    お願いします。https://gitlab.llm-jp.nii.ac.jp/datasets/llm-jp-pdf-collection-v1/-/blob/main/README.md
+
+開発評価のみ（重みの学習には不使用）
+  - LLM-jp「VJRODa」（CC BY 4.0）。速度・精度の比較に使用。
+
+== 4. 配布しないもの ==
+
+読み順モデルのうち、OmniDocBench・ReadingBank・CompHRDoc・ROOR を学習に使ったもの、
+旧候補（Gold5 など）は配布物に含みません。Koruri Gold107＋O7 はこれらを使わずに初期化・学習しました。
+オプティマイザ状態・学習設定・学習データへのパスも配布物に含みません。

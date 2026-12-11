@@ -1,0 +1,9 @@
+# PyTorch with CUDA: install the build for your CUDA from https://pytorch.org (measured: torch 2.6.0+cu124).
+torch>=2.4
+numpy>=1.26
+opencv-python-headless==4.11.0.86
+timm==1.0.22
+safetensors>=0.4
+scipy>=1.11
+pillow>=10
+nvidia-ml-py>=12

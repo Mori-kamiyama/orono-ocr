@@ -7,7 +7,7 @@ name = "orono-ocr"
 version = "0.1.0rc1"
 description = "Japanese vertical and horizontal page OCR with reading order (CPU ONNX)"
 readme = "README.md"
-license = "Apache-2.0"
+license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Yuta Morikawa" }]
 keywords = ["ocr", "japanese", "vertical-text", "reading-order", "onnx"]

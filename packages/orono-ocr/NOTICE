@@ -1,6 +1,6 @@
 Orono OCR (Python library & CLI)
 Copyright (c) 2026 Yuta Morikawa
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+Licensed under the MIT License (see LICENSE).
 
 This NOTICE covers the orono-ocr inference library and CLI code only. Model
 weights are not included in this package and are planned to be distributed
