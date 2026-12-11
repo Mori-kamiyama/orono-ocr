@@ -7,7 +7,7 @@ Third-party code, model initialisation and training data are attributed below. T
 dataset record is DATASETS.md in the model distribution.
 
 このリポジトリのコードは MIT License です。
-Orono Tiny の重みは Hugging Face で別に配布し、MIT License を予定しています。
+Orono Tiny の重みは Hugging Face（Mori-kamiyama/orono-tiny）で MIT License のもと別に配布しています。
 以下に、第三者のコード、初期重み、学習データの帰属を記します。
 データセットごとの詳細な来歴は、重みの配布物に含まれる DATASETS.md にあります。
 
@@ -43,7 +43,7 @@ Orono Tiny の重みは Hugging Face で別に配布し、MIT License を予定�
 RepViT-M0.6 distill 300e（THU-MIG RepViT v1.0 配布資産 repvit_m0_6_distill_300e.pth、
 SHA-256 ebc62f1aa380ddc7f5277f659ee1d1b338bbe1fe66c32204e4bc1a9d63a0a7a3）で Koume を初期化しました。
 上流リポジトリは Apache License 2.0 です。
-この重みの学習に使われた ImageNet-1k の利用条件が学習済み重みに及ぶかは【未確認】です。
+上流の分類事前学習には ImageNet-1k が使われています。本配布には ImageNet-1k やその他の学習データ本体を含みませんが、事前学習元の来歴として併記します。
 
 == 3. 学習・較正に使用したデータと帰属 ==
 
