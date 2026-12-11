@@ -5,7 +5,7 @@
 # Orono OCR
 
 日本語の縦書き・横書きが混在する紙面から、各行の本文、4点座標、読み順を取り出す軽量 OCR です。
-小型の3モデル（検出 Koume、認識 Kibinago、読み順 Koruri）と、規則ベースの読み順（NDLOCR-Lite ブロック XY-cut）で動きます。
+小型の3モデル（行検出 `orono-det`、行認識 `orono-rec`、読み順 `orono-order`）と、規則ベースの読み順（NDLOCR-Lite ブロック XY-cut）で動きます。
 
 - **ライブデモ（ブラウザ内 WASM・サーバー送信なし）**: [Hugging Face Space (`Mori-kamiyama/orono-tiny-demo`)](https://huggingface.co/spaces/Mori-kamiyama/orono-tiny-demo)
 - **モデル重み（MIT）**: [Hugging Face (`Mori-kamiyama/orono-tiny`)](https://huggingface.co/Mori-kamiyama/orono-tiny)

@@ -376,7 +376,7 @@
     </header>
 
     <p class="lead">
-      <strong>画像をサーバーへ一切送信せず</strong>、お使いのブラウザ上で <code>Koume（行検出）→ Kibinago（文字認識）→ Koruri / NDL XY-cut（読み順）</code> を実行します。初回のみ Hugging Face から ONNX INT8 モデル（約 21〜47 MB）を読み込み、2 回目以降はキャッシュで高速に動作します。
+      <strong>画像をサーバーへ一切送信せず</strong>、お使いのブラウザ上で <code>orono-det（行検出）→ orono-rec（文字認識）→ orono-order / NDL XY-cut（読み順）</code> を実行します。初回のみ Hugging Face から ONNX INT8 モデル（約 21〜47 MB）を読み込み、2 回目以降はキャッシュで高速に動作します。
     </p>
 
     <div class="toolbar">
@@ -384,7 +384,7 @@
         <label class="field">
           読み順モデル
           <select id="order">
-            <option value="koruri" selected>Koruri（学習済み・高精度 / +25.7 MB）</option>
+            <option value="koruri" selected>orono-order（学習済み・高精度 / +25.7 MB）</option>
             <option value="ndl-xycut">NDL XY-cut（幾何規則・超軽量 / 0 MB）</option>
           </select>
         </label>
@@ -491,7 +491,8 @@
     async function ensureEngine(mode) {
       if (!engines.has(mode)) {
         const sizeHint = mode === "koruri" ? "約 47 MB" : "約 21 MB";
-        setStatus(`ONNX モデルを読み込み中（${mode} / ${sizeHint}・初回のみダウンロード）...`);
+        const modeLabel = mode === "koruri" ? "orono-order" : "NDL XY-cut";
+        setStatus(`ONNX モデルを読み込み中（${modeLabel} / ${sizeHint}・初回のみダウンロード）...`);
         const p = OronoWeb.create({
           ort,
           order: mode,
@@ -621,8 +622,9 @@
       renderOverlay();
       try {
         const mode = orderSelect.value;
+        const modeLabel = mode === "koruri" ? "orono-order" : "NDL XY-cut";
         const engine = await ensureEngine(mode);
-        setStatus(`推論中（${mode}）...`);
+        setStatus(`推論中（${modeLabel}）...`);
         const t0 = performance.now();
         const off = document.createElement("canvas");
         off.width = sourceCanvas.width;
@@ -634,7 +636,7 @@
         currentDoc = doc;
         document.getElementById("mLines").textContent = `${doc.lines.length} 行`;
         document.getElementById("mTime").textContent = `${ms} ms`;
-        document.getElementById("mOrder").textContent = mode;
+        document.getElementById("mOrder").textContent = modeLabel;
         btnCopy.disabled = false;
         btnJson.disabled = false;
         renderOverlay();

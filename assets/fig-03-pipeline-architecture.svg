@@ -24,7 +24,7 @@
 <rect x="178" y="104" width="198" height="186" rx="4" fill="#FAF8F6" stroke="#CC1111" stroke-width="1.5"/>
 <rect x="178" y="104" width="198" height="4" rx="1" fill="#CC1111"/>
 <text x="192" y="130" font-size="11" font-weight="700" fill="#CC1111">01  行検出（DETECTOR）</text>
-<text x="192" y="153" font-size="15" font-weight="700" fill="#171616">Koume</text>
+<text x="192" y="153" font-size="15" font-weight="700" fill="#171616">orono-det</text>
 <text class="num" x="192" y="171" font-size="11" fill="#5E5B59">2.3M params ・ 9.1 MB (INT8)</text>
 <line x1="192" y1="182" x2="362" y2="182" stroke="#D6D2D0" stroke-width="0.8"/>
 <text x="192" y="203" font-size="11.5" fill="#171616">・RepViT-M0.6 + FPN64</text>
@@ -35,7 +35,7 @@
 <rect x="406" y="104" width="198" height="186" rx="4" fill="#FAF8F6" stroke="#1B5E7A" stroke-width="1.4"/>
 <rect x="406" y="104" width="198" height="4" rx="1" fill="#1B5E7A"/>
 <text x="420" y="130" font-size="11" font-weight="700" fill="#1B5E7A">02  行認識（RECOGNIZER）</text>
-<text x="420" y="153" font-size="15" font-weight="700" fill="#171616">Kibinago（縦 / 横）</text>
+<text x="420" y="153" font-size="15" font-weight="700" fill="#171616">orono-rec（縦 / 横）</text>
 <text class="num" x="420" y="171" font-size="11" fill="#5E5B59">2.06M params ・ 各 5.9 MB</text>
 <line x1="420" y1="182" x2="590" y2="182" stroke="#D6D2D0" stroke-width="0.8"/>
 <text x="420" y="203" font-size="11.5" fill="#171616">・SVTR系 + DWS stem</text>
@@ -46,7 +46,7 @@
 <rect x="634" y="104" width="196" height="186" rx="4" fill="#FAF8F6" stroke="#2A7B6F" stroke-width="1.4"/>
 <rect x="634" y="104" width="196" height="4" rx="1" fill="#2A7B6F"/>
 <text x="648" y="130" font-size="11" font-weight="700" fill="#2A7B6F">03  読み順（ORDER）</text>
-<text x="648" y="153" font-size="15" font-weight="700" fill="#171616">Koruri / XY-cut</text>
+<text x="648" y="153" font-size="15" font-weight="700" fill="#171616">orono-order / XY-cut</text>
 <text class="num" x="648" y="171" font-size="11" fill="#5E5B59">7.2M (25.7 MB) / 規則 0 MB</text>
 <line x1="648" y1="182" x2="816" y2="182" stroke="#D6D2D0" stroke-width="0.8"/>
 <text x="648" y="203" font-size="11.5" fill="#171616">・視覚特徴 + 4点幾何 + 本文</text>
